@@ -32,42 +32,43 @@ const exec = (code: string) => {
 };
 
 if (process.argv.length === 3) {
-  const filename = process.argv[2];
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const STDLIB_ROOT = path.resolve(here, "../../public/dasl");
 
-  const file: string = process.cwd() + "/" + filename;
+  const withExt = (p: string) => (p.endsWith(".dasl") ? p : p + ".dasl");
 
-  let content = fs.readFileSync(file, "utf-8");
+  const entry = path.resolve(process.argv[2]);
+  const baseDir = path.dirname(entry);
+
+  if (!fs.existsSync(entry)) {
+    console.error(`File not found: ${entry}`);
+    process.exit(1);
+  }
+
+  let content = fs.readFileSync(entry, "utf-8");
   content = content.toString();
 
   const resolver = (src: string[]): Module => {
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = path.dirname(__filename);
-    const pathArr = __dirname.split("/");
-
-    pathArr.pop();
-    pathArr.pop();
-    pathArr.push("public");
-    pathArr.push("dasl");
-
-    for (const module of src) {
-      if (module === "super") {
-        pathArr.pop();
-      } else {
-        pathArr.push(module);
+    const build = (root: string) => {
+      let target = root;
+      for (const seg of src) {
+        target =
+          seg === "super" ? path.dirname(target) : path.join(target, seg);
       }
+      return withExt(target);
+    };
+
+    const candidates =
+      src[0] === "super"
+        ? [build(baseDir)]
+        : [build(baseDir), build(STDLIB_ROOT)];
+
+    const file = candidates.find((p) => fs.existsSync(p));
+    if (!file) {
+      throw new Error(`Module not found: ${src.join("::")}`);
     }
 
-    if (!pathArr[pathArr.length - 1].endsWith(".dasl")) {
-      pathArr[pathArr.length - 1] = pathArr[pathArr.length - 1] + ".dasl";
-    }
-    const srcFile = pathArr.join("/");
-
-    let content = fs.readFileSync(srcFile, "utf-8");
-    content = content.toString();
-
-    const tokens = lexer.tokenize(content);
-    const ast = parser.parse(tokens);
-    return ast;
+    return parser.parse(lexer.tokenize(fs.readFileSync(file, "utf-8")));
   };
 
   interpreter.setResolver(resolver);
