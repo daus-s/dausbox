@@ -39,6 +39,7 @@ export type HostRequest =
 export type HostResponse = string | null | void;
 
 class Interpreter {
+  currentOrigin: string | null = null;
   private useResolver: Resolver | null = null;
 
   private global: Environment;
@@ -444,23 +445,26 @@ class Interpreter {
       }
       case "UseStmt": {
         const use = stmt as UseStmt;
-
         const ast = this.resolve(use.src);
 
-        const moddef = new ObjDef("module", new Environment(this.global));
-        const mod = new Obj(moddef);
-        mod.assign("_name", use.src[use.src.length - 1]);
+        const name = use.src[use.src.length - 1];
+        const mod = new Obj(new ObjDef("module", new Environment(this.global)));
+        mod.assign("_name", name);
 
-        const saved = this.local;
+        const savedEnv = this.local;
+        const savedOrigin = this.currentOrigin;
 
         this.local = mod.env;
+        this.currentOrigin = ast.origin ?? this.currentOrigin;
 
-        yield* this.eval(ast);
+        try {
+          yield* this.eval(ast);
+        } finally {
+          this.local = savedEnv;
+          this.currentOrigin = savedOrigin;
+        }
 
-        this.local = saved;
-
-        this.local.assign(use.src[use.src.length - 1], mod);
-
+        this.local.assign(name, mod);
         return null;
       }
       case "Return": {

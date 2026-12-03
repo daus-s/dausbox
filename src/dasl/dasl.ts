@@ -49,6 +49,9 @@ if (process.argv.length === 3) {
   content = content.toString();
 
   const resolver = (src: string[]): Module => {
+    const fromDir = interpreter.currentOrigin
+      ? path.dirname(interpreter.currentOrigin)
+      : baseDir;
     const build = (root: string) => {
       let target = root;
       for (const seg of src) {
@@ -60,17 +63,19 @@ if (process.argv.length === 3) {
 
     const candidates =
       src[0] === "super"
-        ? [build(baseDir)]
-        : [build(baseDir), build(STDLIB_ROOT)];
+        ? [build(fromDir)]
+        : [build(fromDir), build(STDLIB_ROOT)];
 
     const file = candidates.find((p) => fs.existsSync(p));
     if (!file) {
       throw new Error(`Module not found: ${src.join("::")}`);
     }
-
-    return parser.parse(lexer.tokenize(fs.readFileSync(file, "utf-8")));
+    const mod = parser.parse(lexer.tokenize(fs.readFileSync(file, "utf-8")));
+    mod.origin = file;
+    return mod;
   };
 
+  interpreter.currentOrigin = entry;
   interpreter.setResolver(resolver);
 
   try {

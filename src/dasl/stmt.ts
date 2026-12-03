@@ -3,6 +3,7 @@ import type { Expr, Name, Assign } from "./expr";
 export interface Module {
   type: "Module";
   body: Stmt[];
+  origin?: string;
 }
 
 export type Stmt =
