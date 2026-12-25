@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "predev": "node scripts/sync-std.mjs",
+    "prebuild": "node scripts/sync-std.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "dauslang": "^0.1.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-markdown": "^10.1.0",
