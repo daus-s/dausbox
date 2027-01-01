@@ -1,11 +1,5 @@
-import Interpreter from "../dasl/interpreter";
-import type { HostRequest, HostResponse } from "../dasl/interpreter";
-import Lexer from "../dasl/lexer";
-import type { Obj } from "../dasl/object";
-import Parser from "../dasl/parser";
-import type { Module } from "../dasl/stmt";
-
-import { type Value } from "../dasl/value";
+import { Interpreter, Lexer, Parser } from "dauslang";
+import type { HostRequest, HostResponse, Obj, Module, Value } from "dauslang";
 
 import { History } from "./history";
 
@@ -90,12 +84,10 @@ class DausBox {
 
     box.registerBrowserBuiltins();
 
+    const std = ["math", "str", "time", "rand"];
+
     const mods = [
       "projects",
-      "math",
-      "str",
-      "time",
-      "rand",
       "warheads",
       "betties",
       "dauslang",
@@ -104,11 +96,17 @@ class DausBox {
       "conway",
     ];
 
+    const urls = [
+      ...mods.map((name) => ({ mod: name, url: `dasl/${name}.dasl` })),
+      ...std.map((name) => ({ mod: name, url: `dasl/_std/${name}.dasl` })),
+    ];
+
     await Promise.all(
-      mods.map(async (mod) => {
-        const res = await fetch(`/dasl/${mod}.dasl`);
-        if (!res.ok) throw new Error(`Failed to fetch ${mod}: ${res.status}`);
+      urls.map(async ({ mod, url }) => {
+        const res = await fetch(url);
         const text = await res.text();
+        if (!res.ok || text.startsWith("<!doctype"))
+          throw new Error(`Failed to fetch ${mod}: ${res.status}`);
         const ast = new Parser().parse(new Lexer().tokenize(text));
         box.moduleCache.set(mod, ast);
       }),
@@ -118,6 +116,7 @@ class DausBox {
       "warheads.md",
       "bio.txt",
       "welcome.txt",
+      "dasl.md",
       "logo.txt",
       "man.txt",
       "strman.txt",

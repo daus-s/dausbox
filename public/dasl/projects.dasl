@@ -74,4 +74,4 @@ dasl = Project dauslang.title, dauslang.abstract, dauslang.url, dauslang.readme,
 desmos = Project desmos.title, desmos.abstract, desmos.url, desmos.readme, desmos.github, desmos.alias, desmos.topics
 optics = Project optics.title, optics.abstract, optics.url, optics.readme, optics.github, optics.alias, optics.topics
 
-projects = [warheads, betties, dasl, desmos, optics]
+projects = [warheads, dasl, desmos, optics, betties]
