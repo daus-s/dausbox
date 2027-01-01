@@ -1,7 +1,7 @@
 title = "dauslang"
 alias = "dasl"
 topics = ["Recursive Descent", "Programming Language", "Interpreter", "Experimental"]
-abstract = "a high-level interpreted programming language with python-like syntax, better keywords, and parentheses free invocation"
-url = null #"https://dasl.dausbox.dev"
+abstract = "Dauslang is a high-level interpreted programming language designed for mathematical expressiveness."
+url = "https://www.npmjs.com/package/dauslang"
 github = "https://github.com/daus-s/dasl-zed"
-readme = null # read "dasl.md"
+readme = read "dasl.md"

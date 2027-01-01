@@ -116,6 +116,7 @@ class DausBox {
       "warheads.md",
       "bio.txt",
       "welcome.txt",
+      "dasl.md",
       "logo.txt",
       "man.txt",
       "strman.txt",
